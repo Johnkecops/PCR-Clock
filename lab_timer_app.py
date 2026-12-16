@@ -130,12 +130,14 @@ def server(input, output, session):
     last_step = reactive.value(-1)
 
     def speed():
-        return max(1, req(input.speed()))
+        return min(3600, max(1, req(input.speed())))  # UI min/max are client-side only
 
     @reactive.calc
     def schedule():
-        cycles = max(1, int(req(input.cycles()))) if input.protocol() == "pcr" else 1
-        return build_schedule(PROTOCOLS[input.protocol()], cycles)
+        protocol = input.protocol()
+        req(protocol in PROTOCOLS)
+        cycles = min(60, max(1, int(req(input.cycles())))) if protocol == "pcr" else 1
+        return build_schedule(PROTOCOLS[protocol], cycles)
 
     @reactive.effect
     @reactive.event(input.protocol, input.cycles, input.speed, input.reset, ignore_init=True)
