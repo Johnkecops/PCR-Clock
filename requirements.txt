@@ -1,0 +1,4 @@
+# Python version of the Lab Timer (tested with Python 3.11, shiny 1.10.1, matplotlib 3.11.2)
+shiny>=1.0
+matplotlib>=3.5
+numpy
