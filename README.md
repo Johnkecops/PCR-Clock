@@ -1,8 +1,17 @@
-# Lab Timer: PCR and Incubation Countdown (Shiny)
+# Lab Timer: PCR and Incubation Countdown (Shiny, R or Python)
 
-A browser dashboard, written in R with Shiny, that counts down a PCR thermocycler
+A browser dashboard, built with Shiny, that counts down a PCR thermocycler
 programme or a fixed-temperature incubation. It shows the current step, its
 temperature, the cycle number, and a colour-coded timeline of the whole run.
+
+The app comes in two equivalent versions. Use whichever you prefer:
+
+- **R**: `lab_timer_app.R` (Shiny for R)
+- **Python**: `lab_timer_app.py` (Shiny for Python with matplotlib)
+
+Both have the same protocols, controls and display. Pick R if your class
+already works in RStudio, or Python if it works in Jupyter, VS Code or a plain
+terminal.
 
 > **For teaching only. Not validated for research or laboratory use.** See
 > [Intended use and limitations](#intended-use-and-limitations).
@@ -27,6 +36,10 @@ multiplier. The full BibTeX entries are in [PCR.bib](PCR.bib).
 
 ## Requirements
 
+You need only one of the two.
+
+**R version**
+
 - R (4.1 or newer recommended)
 - The `shiny` package
 
@@ -34,15 +47,31 @@ multiplier. The full BibTeX entries are in [PCR.bib](PCR.bib).
 install.packages("shiny")
 ```
 
+**Python version**
+
+- Python 3.9 or newer (tested with 3.11)
+- `shiny`, `matplotlib` and `numpy`, listed in `requirements.txt`
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Usage
 
-Open `lab_timer_app.R` in RStudio and click **Run App**. Or run from this folder:
+**R:** open `lab_timer_app.R` in RStudio and click **Run App**. Or run from this
+folder:
 
 ```bash
 Rscript -e 'shiny::runApp("lab_timer_app.R")'
 ```
 
-The app opens in your default browser.
+**Python:** run from this folder:
+
+```bash
+shiny run --launch-browser lab_timer_app.py
+```
+
+Either way, the app opens in your default browser.
 
 | Control | What it does |
 |---|---|
@@ -68,15 +97,26 @@ usually need one click on the page before they allow sound.
 
 These values are generic classroom numbers. Real programmes depend on the
 polymerase, the primers (especially their Tm), and the amplicon length. To change
-them, edit the `protocols` list near the top of `lab_timer_app.R`; each step is
-one line.
+them, edit the `protocols` list near the top of `lab_timer_app.R`, or the
+`PROTOCOLS` dictionary near the top of `lab_timer_app.py`; each step is one line.
+The two files are independent, so a change in one does not carry over to the
+other.
+
+### Python self-check
+
+`python lab_timer_app.py` runs a short self-check of the schedule arithmetic
+(step count, start and end times, cycle numbering, total run time) and draws the
+dashboard at a few time points. It prints `self-check passed` on success.
 
 ## Project structure
 
 ```
 .
-├── lab_timer_app.R   # Shiny app: schedule logic, dashboard drawing, UI and server
-├── clock.R           # Original analog clock (base R graphics), kept unchanged
+├── lab_timer_app.R   # R version: schedule logic, dashboard drawing, UI and server
+├── lab_timer_app.py  # Python version of the same app (Shiny for Python + matplotlib)
+├── requirements.txt  # Python dependencies
+├── clock.R           # Original analog clock (base R graphics)
+├── clock.py          # Python port of the analog clock (matplotlib): python clock.py
 ├── PCR.bib           # BibTeX references cited in this README
 ├── LICENSE.md        # MIT license
 ├── .gitignore        # Files kept out of version control
@@ -91,7 +131,7 @@ other laboratory use.
 
 - It is a **countdown display**. It does not connect to, read from, or control a
   thermocycler, incubator or any other instrument.
-- Times are computed from the computer clock in the browser session. Timing
+- Times are computed from the computer clock of the machine running the app. Timing
   accuracy is not guaranteed; a sleeping laptop, a background browser tab or a
   busy machine can delay updates.
 - The bundled programmes are illustrative. Do not use them as a protocol for real
@@ -105,9 +145,10 @@ other laboratory use.
 This application and its documentation were developed with the assistance of an
 AI coding assistant (Claude, by Anthropic, used through Claude Code). The AI
 drafted and revised the code, the tests, and this README, including fixing
-graphics-window problems found during development. AI-generated code can contain
-mistakes. The built-in checks cover the schedule arithmetic and the app's basic
-start, pause and reset logic; they do not prove correctness in every case. The
+graphics-window problems found during development, and ported the R code to
+Python. AI-generated code can contain mistakes. The Python self-check covers the
+schedule arithmetic and the drawing code; it does not test the start, pause and
+reset controls, and it does not prove correctness in every case. The
 application has not been independently audited. Review the code before relying on
 it, and see the limitations above.
 
